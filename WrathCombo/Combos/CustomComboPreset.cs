@@ -1391,6 +1391,196 @@ public enum Preset
 
     #region BLUE MAGE
 
+    [AutoAction(false, false)]
+    [ReplaceSkill(BLU.WaterCannon)]
+    [ConflictingCombos(BLU_ST_DPS)]
+    [CustomComboInfo("Simple DPS Mode - Single Target",
+        "Replaces Water Cannon with a full one-button single target rotation determined automatically from your currently active spells.",
+        Job.BLU)]
+    BLU_ST_DPS_Simple = 70060,
+
+    [AutoAction(false, false)]
+    [ReplaceSkill(BLU.WaterCannon)]
+    [ConflictingCombos(BLU_ST_DPS_Simple)]
+    [CustomComboInfo("Advanced DPS Mode - Single Target",
+        "Replaces Water Cannon with options below, DPS filler spell will be determined automatically from your currently active spells.",
+        Job.BLU)]
+    BLU_ST_DPS = 70026,
+
+    [BlueInactive(BLU.MoonFlute)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Moon Flute Option", "Adds Moon Flute to the rotation, including any avaliable Burst Actions enabled below.\nWill attempt to hold certain actions for Moon Flute while enabled.", Job.BLU)]
+    BLU_ST_MoonFlute = 70052,
+
+    [ParentCombo(BLU_ST_MoonFlute)]
+    [CustomComboInfo("Hold Burst Option", "Enabling this holds ALL Burst Actions until option is disabled or Moon Flute is used manually\n Will not use short cooldown primals, but will continue to maintain DoTs and other effects.\nIdeal for manual burst control.", Job.BLU)]
+    BLU_ST_HoldBurst = 70056,
+
+    [BlueInactive(BLU.SongOfTorment)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Song of Torment Option", "Adds Song of Torment to the rotation.", Job.BLU)]
+    BLU_ST_SongOfTorment = 70054,
+
+    [BlueInactive(BLU.WingedReprobation)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Winged Reprobation Option", "Adds Winged Reprobation to the rotation.", Job.BLU)]
+    BLU_ST_Winged = 70049,
+
+    [BlueInactive(BLU.BreathOfMagic)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Breath of Magic Option", "Adds Breath of Magic to the rotation.\nYou will need SpS <= 2.2 to perform the DoT Opener.", Job.BLU)]
+    BLU_ST_BreathOfMagic = 70053,
+
+    [BlueInactive(BLU.MortalFlame)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Mortal Flame Option", "Adds Mortal Flame to the rotation.\nYou will need SpS <= 2.2 to perform the DoT Opener.", Job.BLU)]
+    BLU_ST_MortalFlame = 70055,
+
+    [BlueInactive(BLU.Whistle)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Whistle / Bristle Option", "Adds Whistle or Bristle to the rotation where appropriate.", Job.BLU)]
+    BLU_ST_Whistle = 70047,
+
+    [BlueInactive(BLU.TripleTrident)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Triple Trident Option", "Adds Triple Trident to the rotation.", Job.BLU)]
+    BLU_ST_TripleTrident = 70048,
+
+    [BlueInactive(BLU.RoseOfDestruction)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Rose of Destruction Option", "Adds Rose of Destruction to the rotation.", Job.BLU)]
+    BLU_ST_RoseofD = 70045,
+
+    [BlueInactive(BLU.FeatherRain)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Feather Rain / Eruption Option", "Adds Feather Rain or Eruption to the rotation.", Job.BLU)]
+    BLU_ST_FeathEruption = 70032,
+
+    [BlueInactive(BLU.ShockStrike)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Shock Strike / Mountain Buster Option", "Adds Shock Strike or Mountain Buster to the rotation.", Job.BLU)]
+    BLU_ST_ShockBuster = 70033,
+
+    [BlueInactive(BLU.JKick)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("JKick / Quasar Option", "Adds JKick or Quasar to the rotation.", Job.BLU)]
+    BLU_ST_JKickQuasar = 70034,
+
+    [BlueInactive(BLU.Nightbloom)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Nightbloom / Both Ends Option", "Adds Nightbloom or Both Ends to the rotation.", Job.BLU)]
+    BLU_ST_NightEnds = 70035,
+
+    [BlueInactive(BLU.SeaShanty)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Sea Shanty", "Adds Sea Shanty to the rotation.", Job.BLU)]
+    BLU_ST_SeaShanty = 70037,
+
+    [BlueInactive(BLU.Surpanakha)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Surpanakha Option", "Adds Surpanakha to the rotation.", Job.BLU)]
+    BLU_ST_Surpanakha = 70051,
+
+    [BlueInactive(BLU.BeingMortal)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Being Mortal / Apokalypsis", "Adds Being Mortal or Apokalypsis to the rotation.", Job.BLU)]
+    BLU_ST_BeingApok = 70038,
+
+    [BlueInactive(BLU.GlassDance)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Glass Dance", "Adds Glass Dance to the rotation.\nWill use outside of burst or during odd minute burst if there is no room.", Job.BLU)]
+    BLU_ST_GlassDance = 70036,
+
+    [BlueInactive(BLU.MatraMagic)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Matra Magic", "Adds Matra Magic to the rotation.", Job.BLU)]
+    BLU_ST_MatraMagic = 70057,
+
+    [BlueInactive(BLU.PhantomFlurry)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Phantom Flurry Option", "Adds Phantom Flurry to the rotation.", Job.BLU)]
+    BLU_ST_PhantomFlurry = 70039,
+
+    [BlueInactive(BLU.ChelonianGate)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Divine Cataract Option", "Adds Divine Cataract to the rotation when it is avaliable.", Job.BLU)]
+    BLU_ST_DivineCataract = 70030,
+
+    [BlueInactive(BLU.Ultravibration)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Ultravibration", "Adds Ultravibration to the rotation if the target is afflicted with Deep Freeze.", Job.BLU)]
+    BLU_ST_VibeCheck = 70040,
+
+    [BlueInactive(BLU.FlyingSardine)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Interrupt Option", "Adds Flying Sardine to the rotation when your target's cast is interruptible.", Job.BLU)]
+    BLU_ST_Interrupt = 70041,
+
+    [BlueInactive(BLU.Devour)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Devour", "Adds Devour to the rotation.", Job.BLU)]
+    BLU_ST_Devour = 70042,
+
+    [BlueInactive(BLU.Offguard)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Off-Guard / Peculiar Light Option", "Adds Off-guard or Peculiar Light to the rotation.\nWill try to use before Moon Flute.", Job.BLU)]
+    BLU_ST_OffLight = 70043,
+
+    [BlueInactive(BLU.BadBreath)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Bad Breath Option", "Adds Bad Breath to the rotation.", Job.BLU)]
+    BLU_ST_BadBreath = 70044,
+
+    [BlueInactive(BLU.BloodDrain)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Blood Drain Option", "Adds Blood Drain when MP drops below slider value.", Job.BLU)]
+    BLU_ST_DPS_BloodDrain = 70046,
+
+    [BlueInactive(BLU.ColdFog)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("White Death Option", "Adds White Death to the rotation when under the effect of Touch of Frost.", Job.BLU)]
+    BLU_ST_DPS_WhiteDeath = 70059,
+
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Lucid Dreaming Option", "Adds Lucid Dreaming to the rotation when MP falls below the set value.", Job.BLU)]
+    BLU_ST_DPS_Lucid = 70031,
+
+    [BlueInactive(BLU.ColdFog)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Cold Fog Raidwide Option", "Adds Cold Fog to the rotation when Raidwide is detected casting.", Job.BLU)]
+    BLU_ST_DPS_ColdFog = 70050,
+
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Addle Raidwide Option", "Adds Addle to the rotation when Raidwide is detected casting.", Job.BLU)]
+    BLU_ST_DPS_Addle = 70061,
+
+    [BlueInactive(BLU.CandyCane)]
+    [ParentCombo(BLU_ST_DPS)]
+    [CustomComboInfo("Magic Hammer / Candy Cane Raidwide Option", "Adds Magic Hammer or Candy Cane to the rotation when Raidwide is detected casting.", Job.BLU)]
+    BLU_ST_DPS_MagicCane = 70058,
+
+    // Get ST working first
+    /*[AutoAction(true, false)]
+    [ReplaceSkill(BLU.MindBlast)]
+    [CustomComboInfo("Advanced DPS Mode - AoE",
+        "Replaces Mind Blast with options below, DPS filler spell will be determined automatically from your active spells.",
+        Job.BLU)]
+    BLU_AOE_DPS = 70027,
+
+    [AutoAction(false, true)]
+    [ReplaceSkill(BLU.PomCure)]
+    [CustomComboInfo("Advanced Healing Mode - Single Target",
+        "Replaces PomCure with options below.",
+        Job.BLU)]
+    BLU_ST_Heal = 70028,
+
+    [AutoAction(true, true)]
+    [ReplaceSkill(BLU.Gobskin)]
+    [CustomComboInfo("Advanced Healing Mode - AoE",
+        "Replaces Gobskin with options below.",
+        Job.BLU)]
+    BLU_AOE_Heal = 70029,*/
+
     [ReplaceSkill(BLU.MoonFlute)]
     [BlueInactive(BLU.Whistle, BLU.Tingle, BLU.RoseOfDestruction, BLU.MoonFlute, BLU.JKick, BLU.TripleTrident,
         BLU.Nightbloom, BLU.WingedReprobation, BLU.SeaShanty, BLU.BeingMortal, BLU.ShockStrike, BLU.Surpanakha,
@@ -1544,7 +1734,7 @@ public enum Preset
         Job.BLU)]
     BLU_PeatClean = 70023,
 
-    // Last value = 70023
+    // Last value = 70061
 
     #endregion
 

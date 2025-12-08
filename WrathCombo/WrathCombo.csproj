@@ -77,8 +77,11 @@
 
     <!-- Dalamud Packaging -->
     <ItemGroup>
-        <PackageReference Include="DalamudPackager" Version="13.0.0" />
-        <PackageReference Include="ILRepack" Version="2.0.18" />
+        <PackageReference Include="DalamudPackager" Version="13.1.0" />
+        <PackageReference Include="ILRepack" Version="2.0.44">
+          <PrivateAssets>all</PrivateAssets>
+          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
     </ItemGroup>
 
     <!-- Dependencies -->

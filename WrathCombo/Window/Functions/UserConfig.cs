@@ -933,6 +933,56 @@ public static class UserConfig
         ImGui.Spacing();
     }
 
+
+    /// <summary> Draws a dropdown to select an option from a list of choices. </summary>
+    /// <param name="config"> The config ID. </param>
+    /// <param name="listName"> The name of the feature. </param>
+    /// <param name="listDescription"> The description of the feature. </param>
+    /// <param name="outputValue"> If the user ticks this option, this is the value the config will be set to. </param>
+    /// <param name="listItems"> The list of items the user can select from as a string array. </param>
+    /// <param name="itemWidth"></param>
+    /// <param name="descriptionColor"></param>
+    /// <param name="descriptionAsTooltip">Whether to only show the Description as a tooltip</param>
+    public static void DrawListDropdown(string config, string listName, string listDescription, int outputValue, string[] listItems, float itemWidth = 150, Vector4 descriptionColor = new Vector4(), bool descriptionAsTooltip = false)
+    {
+        ImGui.Indent();
+        if (descriptionColor == new Vector4()) descriptionColor = ImGuiColors.DalamudYellow;
+        int output = PluginConfiguration.GetCustomIntValue(config, outputValue);
+        ImGui.PushItemWidth(itemWidth);
+        ImGui.SameLine();
+        ImGuiEx.Spacing(new Vector2(21, 0));
+        bool enabled = output == outputValue;
+
+        if (ImGui.Combo($"{listName}##{config}", ref outputValue, listItems, listItems.Length))
+        {
+            DebugFile.AddSettingLog($"Set Config {config} to {output}");
+            PluginConfiguration.SetCustomIntValue(config, outputValue);
+            Service.Configuration.Save();
+        }
+
+        if (!listDescription.IsNullOrEmpty())
+        {
+            if (descriptionAsTooltip)
+            {
+                if (ImGui.IsItemHovered())
+                {
+                    ImGui.BeginTooltip();
+                    ImGui.TextUnformatted(listDescription);
+                    ImGui.EndTooltip();
+                }
+            }
+            else if (!descriptionAsTooltip)
+            {
+                ImGui.PushStyleColor(ImGuiCol.Text, descriptionColor);
+                ImGui.TextWrapped(listDescription);
+                ImGui.PopStyleColor();
+            }
+        }
+
+        ImGui.Unindent();
+        ImGui.Spacing();
+    }
+
     public static int RoundOff(this int i, uint sliderIncrement)
     {
         double sliderAsDouble = Convert.ToDouble(sliderIncrement);
