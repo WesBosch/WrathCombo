@@ -21,10 +21,6 @@ internal partial class BLM : Caster
 
             if (CanWeave())
             {
-                if (ActionReady(Manaward) &&
-                    PlayerHealthPercentageHp() < 40 && RaidWideCasting())
-                    return Manaward;
-
                 if (ActionReady(Amplifier) && !HasMaxPolyglotStacks)
                     return Amplifier;
 
@@ -40,12 +36,12 @@ internal partial class BLM : Caster
 
                     if (ActionReady(Role.Swiftcast) && JustUsed(Despair) &&
                         !ActionReady(Manafont) && !HasStatusEffect(Buffs.Triplecast) &&
-                        HasBattleTarget())
+                        InActionRange(Fire) && HasBattleTarget())
                         return Role.Swiftcast;
 
                     if (ActionReady(Triplecast) && IsOnCooldown(Role.Swiftcast) &&
                         !HasStatusEffect(Role.Buffs.Swiftcast) && !HasStatusEffect(Buffs.Triplecast) &&
-                        HasBattleTarget() && !HasStatusEffect(Buffs.LeyLines) &&
+                        InActionRange(Fire) && HasBattleTarget() && !HasStatusEffect(Buffs.LeyLines) &&
                         JustUsed(Despair) && !ActionReady(Manafont))
                         return Triplecast;
 
@@ -63,9 +59,13 @@ internal partial class BLM : Caster
 
                     if (ActionReady(Blizzard3) && UmbralIceStacks < 3 &&
                         ActionReady(Role.Swiftcast) && !HasStatusEffect(Buffs.Triplecast) &&
-                        HasBattleTarget())
+                        HasBattleTarget() && InActionRange(Fire))
                         return Role.Swiftcast;
                 }
+
+                if (ActionReady(Manaward) &&
+                    PlayerHealthPercentageHp() < 40 && RaidWideCasting())
+                    return Manaward;
             }
 
             if (IsMoving() && !LevelChecked(Triplecast) &&
@@ -78,11 +78,7 @@ internal partial class BLM : Caster
                     ? Xenoglossy
                     : Foul;
 
-            if (ActionReady(OriginalHook(Thunder)) && HasStatusEffect(Buffs.Thunderhead) &&
-                CanApplyStatus(CurrentTarget, ThunderList[OriginalHook(Thunder)]) &&
-                (ThunderDebuffST is null && ThunderDebuffAoE is null ||
-                 ThunderDebuffST?.RemainingTime <= RefreshTimerThunder ||
-                 ThunderDebuffAoE?.RemainingTime <= RefreshTimerThunder))
+            if (CanUseThunder())
                 return OriginalHook(Thunder);
 
             if (LevelChecked(Amplifier) &&
@@ -90,7 +86,8 @@ internal partial class BLM : Caster
                 HasMaxPolyglotStacks)
                 return Xenoglossy;
 
-            if (IsMoving() && InCombat() && HasBattleTarget())
+            if (IsMoving() && InCombat() &&
+                HasBattleTarget() && InActionRange(Fire))
             {
                 if (ActionReady(Triplecast) &&
                     !HasStatusEffect(Buffs.Triplecast) &&
@@ -148,7 +145,8 @@ internal partial class BLM : Caster
                     return Despair;
 
                 if (ActionReady(Blizzard3) &&
-                    !HasStatusEffect(Role.Buffs.Swiftcast) && !HasStatusEffect(Buffs.Triplecast))
+                    !HasStatusEffect(Role.Buffs.Swiftcast) &&
+                    !HasStatusEffect(Buffs.Triplecast))
                     return Blizzard3;
 
                 if (ActionReady(Transpose) &&
@@ -207,7 +205,7 @@ internal partial class BLM : Caster
 
             if (CanWeave())
             {
-                if (IsMoving() && InCombat() && HasBattleTarget() &&
+                if (IsMoving() && InCombat() && InActionRange(Fire2) && HasBattleTarget() &&
                     ActionReady(Triplecast) && !HasStatusEffect(Buffs.Triplecast))
                     return Triplecast;
 
@@ -251,6 +249,7 @@ internal partial class BLM : Caster
                     return OriginalHook(Fire2);
 
                 if (!HasStatusEffect(Buffs.Triplecast) && ActionReady(Triplecast) &&
+                    HasBattleTarget() && InActionRange(Fire2) &&
                     HasMaxUmbralHeartStacks && !ActionReady(Manafont))
                     return Triplecast;
 
@@ -302,15 +301,6 @@ internal partial class BLM : Caster
 
             if (CanWeave())
             {
-                if (IsEnabled(Preset.BLM_ST_Manaward) &&
-                    ActionReady(Manaward) &&
-                    PlayerHealthPercentageHp() < BLM_ST_Manaward_Threshold && RaidWideCasting())
-                    return Manaward;
-
-                if (IsEnabled(Preset.BLM_ST_Addle) &&
-                    Role.CanAddle() && RaidWideCasting())
-                    return Role.Addle;
-
                 if (IsEnabled(Preset.BLM_ST_Amplifier) &&
                     ActionReady(Amplifier) && !HasMaxPolyglotStacks)
                     return Amplifier;
@@ -331,12 +321,14 @@ internal partial class BLM : Caster
 
                     if (IsEnabled(Preset.BLM_ST_Swiftcast) &&
                         ActionReady(Role.Swiftcast) && JustUsed(Despair) &&
-                        HasBattleTarget() && !ActionReady(Manafont) &&
+                        HasBattleTarget() && InActionRange(Fire) &&
+                        !ActionReady(Manafont) &&
                         !HasStatusEffect(Buffs.Triplecast))
                         return Role.Swiftcast;
 
                     if (IsEnabled(Preset.BLM_ST_Triplecast) &&
-                        ActionReady(Triplecast) && IsOnCooldown(Role.Swiftcast) && HasBattleTarget() &&
+                        ActionReady(Triplecast) && IsOnCooldown(Role.Swiftcast) &&
+                        HasBattleTarget() && InActionRange(Fire) &&
                         !HasStatusEffect(Role.Buffs.Swiftcast) && !HasStatusEffect(Buffs.Triplecast) &&
                         (BLM_ST_Triplecast_WhenToUse == 0 || !HasStatusEffect(Buffs.LeyLines)) &&
                         (BLM_ST_MovementOption[0] && GetRemainingCharges(Triplecast) > BLM_ST_Triplecast_MovementCharges ||
@@ -362,11 +354,12 @@ internal partial class BLM : Caster
                         if (IsEnabled(Preset.BLM_ST_Swiftcast) &&
                             ActionReady(Role.Swiftcast) &&
                             !HasStatusEffect(Buffs.Triplecast) &&
-                            HasBattleTarget())
+                            HasBattleTarget() && InActionRange(Fire))
                             return Role.Swiftcast;
 
                         if (IsEnabled(Preset.BLM_ST_Triplecast) &&
-                            ActionReady(Triplecast) && IsOnCooldown(Role.Swiftcast) && HasBattleTarget() &&
+                            ActionReady(Triplecast) && IsOnCooldown(Role.Swiftcast) &&
+                            HasBattleTarget() && InActionRange(Fire) &&
                             !HasStatusEffect(Role.Buffs.Swiftcast) && !HasStatusEffect(Buffs.Triplecast) &&
                             (BLM_ST_Triplecast_WhenToUse == 0 || !HasStatusEffect(Buffs.LeyLines)) &&
                             (BLM_ST_MovementOption[0] && GetRemainingCharges(Triplecast) > BLM_ST_Triplecast_MovementCharges ||
@@ -374,12 +367,16 @@ internal partial class BLM : Caster
                             return Triplecast;
                     }
                 }
-            }
 
-            if (IsEnabled(Preset.BLM_ST_UseScathe) &&
-                IsMoving() && !LevelChecked(Triplecast) &&
-                ActionReady(Scathe))
-                return Scathe;
+                if (IsEnabled(Preset.BLM_ST_Manaward) &&
+                    ActionReady(Manaward) &&
+                    PlayerHealthPercentageHp() < BLM_ST_Manaward_Threshold && RaidWideCasting())
+                    return Manaward;
+
+                if (IsEnabled(Preset.BLM_ST_Addle) &&
+                    Role.CanAddle() && RaidWideCasting())
+                    return Role.Addle;
+            }
 
             //Overcap protection
             if (IsEnabled(Preset.BLM_ST_UsePolyglot) &&
@@ -389,12 +386,7 @@ internal partial class BLM : Caster
                     : Foul;
 
             if (IsEnabled(Preset.BLM_ST_Thunder) &&
-                ActionReady(OriginalHook(Thunder)) && HasStatusEffect(Buffs.Thunderhead) &&
-                CanApplyStatus(CurrentTarget, ThunderList[OriginalHook(Thunder)]) &&
-                (ThunderDebuffST is null && ThunderDebuffAoE is null ||
-                 ThunderDebuffST?.RemainingTime <= RefreshTimerThunder ||
-                 ThunderDebuffAoE?.RemainingTime <= RefreshTimerThunder) &&
-                GetTargetHPPercent() > HPThresholdThunder)
+                CanUseThunder())
                 return OriginalHook(Thunder);
 
             if (IsEnabled(Preset.BLM_ST_Amplifier) &&
@@ -404,9 +396,10 @@ internal partial class BLM : Caster
                 HasMaxPolyglotStacks)
                 return Xenoglossy;
 
-            if (IsMoving() && InCombat() && HasBattleTarget())
+            if (IsMoving() && InCombat() &&
+                HasBattleTarget() && InActionRange(Fire))
             {
-                foreach(int priority in BLM_ST_Movement_Priority.Items.OrderBy(x => x))
+                foreach(int priority in BLM_ST_Movement_Priority.OrderBy(x => x))
                 {
                     int index = BLM_ST_Movement_Priority.IndexOf(priority);
                     if (CheckMovementConfigMeetsRequirements(index, out uint action))
@@ -515,7 +508,8 @@ internal partial class BLM : Caster
             if (CanWeave())
             {
                 if (IsEnabled(Preset.BLM_AoE_Movement) &&
-                    IsMoving() && InCombat() && HasBattleTarget() &&
+                    IsMoving() && InCombat() &&
+                    HasBattleTarget() && InActionRange(Fire2) &&
                     ActionReady(Triplecast) && !HasStatusEffect(Buffs.Triplecast))
                     return Triplecast;
 
@@ -570,6 +564,7 @@ internal partial class BLM : Caster
 
                 if (IsEnabled(Preset.BLM_AoE_Triplecast) &&
                     !HasStatusEffect(Buffs.Triplecast) && ActionReady(Triplecast) &&
+                    HasBattleTarget() && InActionRange(Fire2) &&
                     GetRemainingCharges(Triplecast) > BLM_AoE_Triplecast_HoldCharges && HasMaxUmbralHeartStacks &&
                     !ActionReady(Manafont))
                     return Triplecast;
@@ -626,8 +621,8 @@ internal partial class BLM : Caster
                 return actionID;
 
             return BLM_AM_FieldMouseover
-                ? AetherialManipulation.Retarget(SimpleTarget.UIMouseOverTarget ?? SimpleTarget.ModelMouseOverTarget ?? SimpleTarget.HardTarget, true)
-                : AetherialManipulation.Retarget(SimpleTarget.UIMouseOverTarget ?? SimpleTarget.HardTarget, true);
+                ? AetherialManipulation.Retarget(SimpleTarget.UIMouseOverTarget ?? SimpleTarget.ModelMouseOverTarget ?? SimpleTarget.HardTarget)
+                : AetherialManipulation.Retarget(SimpleTarget.UIMouseOverTarget ?? SimpleTarget.HardTarget);
         }
     }
 

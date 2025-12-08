@@ -190,17 +190,20 @@ internal partial class AST : Healer
         protected override uint Invoke(uint actionID)
         {
             #region Button Selection
-            bool alternateMode = AST_ST_DPS_AltMode > 0; //(0 or 1 radio values)
-            bool actionFound = !alternateMode && MaleficList.Contains(actionID) ||
-                               alternateMode && CombustList.ContainsKey(actionID);
-            var replacedActions = alternateMode
-                ? CombustList.Keys.ToArray()
-                : MaleficList.ToArray();
-            #endregion
 
-            if (!actionFound)
+            bool alternateMode = AST_ST_DPS_AltMode > 0;
+            var replacedActions = (int)AST_ST_DPS_AltMode switch
+            {
+                1 => CombustList.Keys.ToArray(),
+                2 => [Malefic2],
+                _ => MaleficList.ToArray(),
+            };
+
+            if (!replacedActions.Contains(actionID))
                 return actionID;
 
+            #endregion
+            
             #region Variables
             bool cardPooling = IsEnabled(Preset.AST_DPS_CardPool);
             bool lordPooling = IsEnabled(Preset.AST_DPS_LordPool);
@@ -707,7 +710,7 @@ internal partial class AST : Healer
                 !AST_QuickTarget_Manuals)
                 return actionID;
 
-            OriginalHook(Play1).Retarget(Play1, CardResolver, dontCull: true);
+            OriginalHook(Play1).Retarget(Play1, CardResolver);
 
             return actionID;
         }
@@ -723,9 +726,9 @@ internal partial class AST : Healer
             var healStack = SimpleTarget.Stack.AllyToHeal;
 
             if (!LevelChecked(Benefic2))
-                return IsEnabled(Preset.AST_Retargets_Benefic) ? Benefic.Retarget(healStack, dontCull: true) : Benefic;
+                return IsEnabled(Preset.AST_Retargets_Benefic) ? Benefic.Retarget(healStack) : Benefic;
 
-            return IsEnabled(Preset.AST_Retargets_Benefic) ? Benefic2.Retarget(healStack, dontCull: true) : Benefic2;
+            return IsEnabled(Preset.AST_Retargets_Benefic) ? Benefic2.Retarget(healStack) : Benefic2;
         }
     }
     internal class AST_Lightspeed : CustomCombo
@@ -759,21 +762,21 @@ internal partial class AST : Healer
 
             if (ActionReady(Exaltation))
                 return IsEnabled(Preset.AST_Retargets_Exaltation)
-                    ? Exaltation.Retarget(healStack, dontCull: true)
+                    ? Exaltation.Retarget(healStack)
                     : Exaltation;
 
             if (AST_Mit_ST_Options[0] &&
                 ActionReady(CelestialIntersection) &&
                 !HasStatusEffect(Buffs.Intersection, target: healStack))
                 return IsEnabled(Preset.AST_Retargets_CelestialIntersection)
-                    ? CelestialIntersection.Retarget(Exaltation, healStack, dontCull: true)
+                    ? CelestialIntersection.Retarget(Exaltation, healStack)
                     : CelestialIntersection;
 
             if (AST_Mit_ST_Options[1] &&
                 ActionReady(EssentialDignity) &&
                 GetTargetHPPercent(healStack) < AST_Mit_ST_EssentialDignityThreshold)
                 return IsEnabled(Preset.AST_Retargets_EssentialDignity)
-                    ? EssentialDignity.Retarget(Exaltation, healStack, dontCull: true)
+                    ? EssentialDignity.Retarget(Exaltation, healStack)
                     : EssentialDignity;
 
             return actionID;
@@ -811,29 +814,29 @@ internal partial class AST : Healer
 
             if (IsEnabled(Preset.AST_Retargets_Benefic))
             {
-                Benefic.Retarget(healStack, dontCull: true);
-                Benefic2.Retarget(healStack, dontCull: true);
+                Benefic.Retarget(healStack);
+                Benefic2.Retarget(healStack);
             }
 
             if (IsEnabled(Preset.AST_Retargets_AspectedBenefic))
-                AspectedBenefic.Retarget(healStack, dontCull: true);
+                AspectedBenefic.Retarget(healStack);
 
             if (IsEnabled(Preset.AST_Retargets_EssentialDignity))
-                EssentialDignity.Retarget(healStack, dontCull: true);
+                EssentialDignity.Retarget(healStack);
 
             if (IsEnabled(Preset.AST_Retargets_Exaltation))
-                Exaltation.Retarget(healStack, dontCull: true);
+                Exaltation.Retarget(healStack);
 
             if (IsEnabled(Preset.AST_Retargets_Synastry))
-                Synastry.Retarget(healStack, dontCull: true);
+                Synastry.Retarget(healStack);
 
             if (IsEnabled(Preset.AST_Retargets_CelestialIntersection))
-                CelestialIntersection.Retarget(healStack, dontCull: true);
+                CelestialIntersection.Retarget(healStack);
 
             if (IsEnabled(Preset.AST_Retargets_HealCards))
             {
-                OriginalHook(Play2).Retarget(Play2, healStack, dontCull: true);
-                OriginalHook(Play3).Retarget(Play3, healStack, dontCull: true);
+                OriginalHook(Play2).Retarget(Play2, healStack);
+                OriginalHook(Play3).Retarget(Play3, healStack);
             }
 
             if (IsEnabled(Preset.AST_Retargets_EarthlyStar))
@@ -846,7 +849,7 @@ internal partial class AST : Healer
                         ? SimpleTarget.HardTarget.IfFriendly()
                         : null) ??
                     SimpleTarget.Self;
-                EarthlyStar.Retarget(starTarget, dontCull: true);
+                EarthlyStar.Retarget(starTarget);
             }
 
             return actionID;

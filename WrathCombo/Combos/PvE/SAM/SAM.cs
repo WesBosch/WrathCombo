@@ -1,4 +1,3 @@
-using System;
 using WrathCombo.CustomComboNS;
 using static WrathCombo.Combos.PvE.SAM.Config;
 namespace WrathCombo.Combos.PvE;
@@ -58,6 +57,10 @@ internal partial class SAM : Melee
                 if (CanShinten())
                     return Shinten;
 
+                //Auto Third Eye
+                if (CanUseThirdEye)
+                    return OriginalHook(ThirdEye);
+
                 // healing
                 if (Role.CanSecondWind(SAM_STSecondWindHPThreshold))
                     return Role.SecondWind;
@@ -78,7 +81,7 @@ internal partial class SAM : Melee
 
             // Iaijutsu feature
             if (!IsMoving() &&
-                CanUseIaijutsu(true, true, true, true))
+                CanUseIaijutsu(true, true, true))
                 return OriginalHook(Iaijutsu);
 
             //Ranged
@@ -152,11 +155,13 @@ internal partial class SAM : Melee
             {
                 if (LevelChecked(TsubameGaeshi) &&
                     (HasStatusEffect(Buffs.KaeshiGokenReady) ||
+                     HasStatusEffect(Buffs.TsubameReady) ||
                      HasStatusEffect(Buffs.TendoKaeshiGokenReady)))
                     return OriginalHook(TsubameGaeshi);
 
                 if (!IsMoving() &&
                     (OriginalHook(Iaijutsu) is TenkaGoken ||
+                     OriginalHook(Iaijutsu) is MidareSetsugekka ||
                      OriginalHook(Iaijutsu) is TendoGoken))
                     return OriginalHook(Iaijutsu);
             }
@@ -205,23 +210,10 @@ internal partial class SAM : Melee
                 return contentAction;
 
             //oGCDs
-            if (CanWeave() && M6SReady)
+            if (CanWeave())
             {
                 if (IsEnabled(Preset.SAM_ST_CDs))
                 {
-                    //Auto Third Eye
-                    if (IsEnabled(Preset.SAM_ST_ThirdEye) &&
-                        ActionReady(OriginalHook(ThirdEye)) &&
-                        (RaidWideCasting(2f) || !IsInParty()))
-                        return OriginalHook(ThirdEye);
-
-                    //Auto Meditate
-                    if (IsEnabled(Preset.SAM_ST_Meditate) &&
-                        ActionReady(Meditate) &&
-                        !IsMoving() && TimeStoodStill > TimeSpan.FromSeconds(SAM_ST_MeditateTimeStill) &&
-                        InCombat() && !HasBattleTarget())
-                        return Meditate;
-
                     //Meikyo feature
                     if (IsEnabled(Preset.SAM_ST_CDs_MeikyoShisui) &&
                         CanMeikyo())
@@ -258,6 +250,7 @@ internal partial class SAM : Melee
                         CanShoha())
                         return Shoha;
                 }
+
                 if (IsEnabled(Preset.SAM_ST_Shinten) &&
                     CanShinten())
                     return Shinten;
@@ -266,6 +259,16 @@ internal partial class SAM : Melee
                     Role.CanFeint() &&
                     RaidWideCasting())
                     return Role.Feint;
+
+                //Auto Third Eye
+                if (IsEnabled(Preset.SAM_ST_ThirdEye) &&
+                    CanUseThirdEye)
+                    return OriginalHook(ThirdEye);
+
+                //Auto Meditate
+                if (IsEnabled(Preset.SAM_ST_Meditate) &&
+                    CanUseMeditate)
+                    return Meditate;
 
                 // healing
                 if (IsEnabled(Preset.SAM_ST_ComboHeals))
@@ -291,8 +294,7 @@ internal partial class SAM : Melee
 
                 //Ogi Namikiri Feature
                 if (IsEnabled(Preset.SAM_ST_CDs_OgiNamikiri) &&
-                    (!SAM_ST_CDs_OgiNamikiri_Movement || !IsMoving()) &&
-                    M6SReady && CanOgi())
+                    (!SAM_ST_CDs_OgiNamikiri_Movement || !IsMoving()) && CanOgi())
                     return OriginalHook(OgiNamikiri);
 
                 // Iaijutsu Feature
@@ -329,7 +331,7 @@ internal partial class SAM : Melee
                 return contentAction;
 
             //oGCD feature
-            if (CanWeave() && M6SReady)
+            if (CanWeave())
             {
                 if (IsEnabled(Preset.SAM_AoE_Hagakure) &&
                     OriginalHook(Iaijutsu) is MidareSetsugekka && LevelChecked(Hagakure))
@@ -391,7 +393,7 @@ internal partial class SAM : Melee
             if (IsEnabled(Preset.SAM_AoE_Damage))
             {
                 if (IsEnabled(Preset.SAM_AoE_OgiNamikiri) &&
-                    ActionReady(OgiNamikiri) && M6SReady &&
+                    ActionReady(OgiNamikiri) &&
                     (!IsMoving() && HasStatusEffect(Buffs.OgiNamikiriReady) || NamikiriReady))
                     return OriginalHook(OgiNamikiri);
 
@@ -400,11 +402,13 @@ internal partial class SAM : Melee
                 {
                     if (LevelChecked(TsubameGaeshi) &&
                         (HasStatusEffect(Buffs.KaeshiGokenReady) ||
+                         HasStatusEffect(Buffs.TsubameReady) ||
                          HasStatusEffect(Buffs.TendoKaeshiGokenReady)))
                         return OriginalHook(TsubameGaeshi);
 
                     if (!IsMoving() &&
                         (OriginalHook(Iaijutsu) is TenkaGoken ||
+                         OriginalHook(Iaijutsu) is MidareSetsugekka ||
                          OriginalHook(Iaijutsu) is TendoGoken))
                         return OriginalHook(Iaijutsu);
                 }
@@ -469,7 +473,8 @@ internal partial class SAM : Melee
             {
                 if (ComboAction is Hakaze or Gyofu)
                 {
-                    if (!HasSetsu && LevelChecked(Yukikaze) &&
+                    if (LevelChecked(Yukikaze) &&
+                        !HasSetsu &&
                         (HasStatusEffect(Buffs.Fugetsu) || !SAM_Yukaze_Gekko) &&
                         (HasStatusEffect(Buffs.Fuka) || !SAM_Yukaze_Kasha))
                         return Yukikaze;
@@ -477,17 +482,17 @@ internal partial class SAM : Melee
                     if (SAM_Yukaze_Gekko &&
                         LevelChecked(Jinpu) &&
                         ((OnTargetsRear() || OnTargetsFront()) && !HasGetsu ||
-                         OnTargetsFlank() && HasKa ||
                          !HasStatusEffect(Buffs.Fugetsu) ||
-                         SenCount is 3 && RefreshFugetsu))
+                         SenCount is 3 &&
+                         RefreshFugetsu))
                         return Jinpu;
 
                     if (SAM_Yukaze_Kasha &&
                         LevelChecked(Shifu) &&
                         ((OnTargetsFlank() || OnTargetsFront()) && !HasKa ||
-                         OnTargetsRear() && HasGetsu ||
                          !HasStatusEffect(Buffs.Fuka) ||
-                         SenCount is 3 && RefreshFuka))
+                         SenCount is 3 &&
+                         RefreshFuka))
                         return Shifu;
                 }
 
@@ -604,13 +609,15 @@ internal partial class SAM : Melee
                 if (LevelChecked(Mangetsu) &&
                     !HasGetsu ||
                     !SAM_Mangetsu_Oka ||
-                    !HasStatusEffect(Buffs.Fugetsu))
+                    !HasStatusEffect(Buffs.Fugetsu) ||
+                    SenCount is 2 or 3 && RefreshFugetsu)
                     return Mangetsu;
 
                 if (SAM_Mangetsu_Oka &&
                     LevelChecked(Oka) &&
                     !HasKa ||
-                    !HasStatusEffect(Buffs.Fuka))
+                    !HasStatusEffect(Buffs.Fuka) ||
+                    SenCount is 2 or 3 && RefreshFuka)
                     return Oka;
             }
 
